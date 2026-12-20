@@ -1,0 +1,41 @@
+# Local dependencies and generated builds
+/node_modules/
+/bin/
+/dist/
+/demo/
+/qa/
+/预览/
+*.exe
+*.dll
+*.gguf
+*.bin
+*.log
+*.tmp
+
+# Local projects, media, exports and credentials
+*.lumacut
+*.mp4
+*.m4a
+*.mov
+*.mkv
+*.avi
+*.webm
+*.mp3
+*.wav
+*.aac
+*.flac
+*.srt
+*.vtt
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>光剪 · 提词器</title>
+<style>
+*{box-sizing:border-box}
+body{background:#191a20;color:#f4f4fc;margin:0;font:12px "Microsoft YaHei UI",sans-serif}
+header{display:flex;align-items:center;gap:7px;background:#2b2c34;padding:8px 10px;height:43px;-webkit-app-region:drag;user-select:none}
+strong{color:#bcacff;flex:1}
+button,input{-webkit-app-region:no-drag;cursor:pointer}
+input{width:78px;accent-color:#aa93ff}
+output{width:53px;text-align:center;color:#c3bddc}
+button{border:none;color:inherit;font:inherit;background:#444450;padding:5px 8px;border-radius:5px}
+button:hover{background:#7662ce}
+button:disabled{opacity:.4}
+article{white-space:pre-wrap;font-size:24px;line-height:1.7;padding:10px 18px 42px;height:calc(100vh - 43px);overflow-y:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+</style></head><body>
+<header><strong>提词器</strong><input type="range" min="0" max="120" value="0" aria-label="滚动速度">
+<output>静态</output><button id="reset">回到开头</button><button id="play">暂停</button>
+<button id="close" aria-label="关闭提词器">✕</button></header>
+<article></article></body></html>

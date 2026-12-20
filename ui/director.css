@@ -1,0 +1,73 @@
+
+.ai-launch{border:1px solid #a38cff55;color:#d4c8ff;font-weight:600;background:linear-gradient(110deg,#322b4a,#242331);padding:0 13px;height:34px}
+button.ai-launch:hover{background:#3e345e}
+.ai-intro{width:100%;height:auto;white-space:normal;justify-content:space-between;padding:12px;gap:10px}
+.ai-intro span{display:grid;text-align:left;gap:3px;flex:1}
+.ai-intro small{color:#b7afce;font-size:11px;font-weight:400}
+#director{background:#1c1d23;color:var(--text);border:1px solid #474852;box-shadow:0 30px 120px #000c;padding:0;width:min(1060px,94vw);max-width:none;max-height:96vh;border-radius:16px;overflow:hidden;--frame:#33353f}
+#director::backdrop{background:#08080bc9;backdrop-filter:blur(7px)}
+#director[open]{display:flex;flex-direction:column}
+.dir-bar,.dir-bottom,.dir-name,.dir-section,.dir-transport,.dir-tip,.dir-checks,.dir-checks label{display:flex;align-items:center;gap:10px}
+.dir-bar,.dir-bottom{padding:11px 21px;border-bottom:1px solid var(--frame);min-height:57px;flex-shrink:0}
+.dir-name{font-size:16px;font-weight:600}
+.dir-name svg,.dir-section svg,.dir-prompts svg{color:#b69dff}
+.dir-bar small,.dir-project,.dir-section small,.dir-note,.dir-removed{font-size:12px;font-weight:400;color:#a2a6b8}
+.dir-project{max-width:370px}
+.dir-sep{background:#454652;width:1px;height:16px;margin:0 4px}
+#director .mini{padding:0 5px;min-height:26px}
+.dir-bottom{border-top:1px solid var(--frame);border-bottom:none;padding:14px 21px}
+.dir-bottom .dir-alert{color:#ffae98;max-height:46px;line-height:1.65;overflow:auto;overflow-wrap:anywhere;user-select:text}
+.dir-main{display:grid;grid-template-columns:1.02fr 1fr;min-height:0}
+.dir-b,.dir-a{padding:24px;min-width:0;overflow-y:auto}
+.dir-a{background:#18191f}
+.dir-b{border-left:1px solid var(--frame)}
+.dir-section{font-weight:600;font-size:14px}
+.dir-label{margin-top:22px;font-size:13px}
+.dir-still,.dir-player{position:relative;display:grid;place-items:center;overflow:hidden;background:#090a0d;border:1px solid #303039;border-radius:10px;margin-top:14px;width:100%;aspect-ratio:16/9}
+.dir-still img,.dir-player canvas{width:100%;height:100%;object-fit:contain;position:absolute}
+.dir-still span{display:flex;align-items:center;gap:6px;position:absolute;bottom:11px;left:11px;padding:4px 8px;background:#101116cc;font-size:11px;border-radius:6px}
+.dir-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;overflow:hidden;border-radius:6px;margin-top:7px}
+.dir-strip img{width:100%;aspect-ratio:1.85;object-fit:cover}
+.dir-prompts{display:grid;gap:3px;margin-top:7px}
+.dir-prompts button{justify-content:space-between;text-align:left;white-space:normal;font-size:12px;color:#bdc0ce;min-height:31px;padding:3px 7px}
+.dir-input .dir-b{display:flex;flex-direction:column;gap:20px}
+.dir-input h2{font-size:18px;letter-spacing:.2px}
+#dirPrompt{font-size:14px;line-height:1.8;flex:1; min-height:105px;resize:none;background:#131419;padding:13px 14px;border-radius:9px;max-height:158px}
+.dir-pair{display:grid;gap:12px;grid-template-columns:1fr 1fr;min-width:0}
+.dir-pair label{display:grid;gap:7px;font-size:12px;color:#c0c2d0;min-width:0}
+.dir-pair input:not([type=checkbox]),.dir-pair select{width:100%;text-align:left;color:#e3e6f7;font-size:13px!important;min-height:37px!important}
+.dir-checks{display:grid;grid-template-columns:1fr 1fr;gap:11px;font-size:12px;color:#ccced9}
+.dir-checks label{cursor:pointer;gap:8px}
+.dir-checks input{appearance:auto;background:none;margin:0;accent-color:#9570f6;width:15px;height:15px;min-height:0!important;cursor:pointer}
+.dir-tip{margin-top:auto;background:#23252c;border-radius:8px;align-items:flex-start;padding:12px;color:#a8adbf;font-size:12px;line-height:1.8}
+.dir-tip svg{margin-top:2px;color:#72cebb}
+.dir-send{font:12px/1.6 Consolas,"Microsoft YaHei UI";overflow-wrap:anywhere;white-space:pre-wrap;overflow:auto;max-height:35vh;padding:10px 12px;background:#131419;user-select:text;border-radius:7px;margin:0}
+.dir-review .dir-main{height:min(630px,calc(94vh - 120px))}
+.dir-review .dir-a{padding:20px 23px}
+.dir-review .dir-b{padding:14px 14px 0;display:flex;flex-direction:column;overflow:hidden}
+.dir-review .dir-b>.dir-section,.dir-review .dir-b>.dir-note{margin:0 5px 7px;flex-shrink:0}
+.dir-review .dir-section button{font-size:12px;padding:0 4px;gap:4px}
+.dir-transport{margin:8px 0 17px;font-variant-numeric:tabular-nums}
+.dir-transport input{flex:1}
+.dir-transport small{color:#c0c2d0}
+.dir-review .dir-checks{margin-top:16px}
+.dir-note{line-height:1.7}
+.dir-summary{margin:16px 0 6px;color:#c6c7d3;font-size:12px;overflow-wrap:anywhere;user-select:text}
+#dirRows{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:7px;margin-top:5px;padding:0 4px 16px}
+.dir-item{flex-shrink:0;display:flex;align-items:center;gap:10px;border:1px solid #30313a;background:#212228;border-radius:10px;padding:7px;color:#acb0bc}
+.dir-item.chosen{background:#252630;border-color:#3c3c4f;color:#efeefe}
+.dir-item.current{border-color:#a78bff;background:#2e2b41}
+.dir-item.chosen [data-dir=toggle]{color:#b99bff}
+.dir-item .dir-thumb{padding:0;overflow:hidden;width:104px;height:65px;position:relative;background:#121319;flex:none}
+.dir-thumb img{width:100%;height:100%;object-fit:cover}
+.dir-thumb small{position:absolute;bottom:2px;right:2px;padding:0 4px;font-size:10px;background:#11131bce;border-radius:3px}
+.dir-changes{display:grid}
+.dir-txt{flex:1;min-width:0}
+.dir-txt p,.dir-txt small{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.6;word-break:break-all;font-size:12px}
+.dir-txt small{color:#aaaec0;-webkit-line-clamp:1}
+.dir-stamp{font-size:11px;font-variant-numeric:tabular-nums;color:#a8aabc;margin-bottom:4px}
+.current .dir-stamp{color:#c0abff}
+.dir-removed{margin:10px 3px 2px}
+.dir-detail{max-height:38vh;object-fit:contain;width:100%;border-radius:8px;background:#14151c}
+@media(max-height:765px){.dir-b,.dir-a{padding:15px}.dir-label{margin-top:10px}.dir-review .dir-player,.dir-still{aspect-ratio:2.05}.dir-input .dir-b{gap:14px}.dir-review .dir-a{padding:16px}.dir-summary{margin-top:10px}.dir-bar{min-height:47px;padding:8px 16px}.dir-bottom{min-height:53px;padding:9px 16px}}
+@media(max-width:1220px){header [data-do=keys]{display:none}.project-name{max-width:18%}header .ai-launch{padding:0 8px}}

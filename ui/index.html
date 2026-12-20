@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: luma: blob:; media-src 'self' luma: blob:; connect-src 'self' luma:; object-src 'none'; frame-src 'none'">
+<title>LumaCut AI · 光剪</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="record.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="ai.css">
+<link rel="stylesheet" href="director.css">
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 34 34" width="30" height="30" fill="none"><path fill="#a58dff" d="M12 3H25L11 30H5Q1 30 3 26Z"/><path fill="#cfbeff" d="M17 20H29Q33 20 31 24L28 30H11Z"/><path fill="#7552e7" d="M17 20L11 30H21Z"/></svg>LumaCut</div>
+ <div class="cluster head-actions">
+  <button data-do="filemenu" id="files">文件 <i data-i="ChevronDown"></i></button>
+  <button data-do="new" title="新建工程  Ctrl+N"><i data-i="FilePlus2"></i></button>
+  <button data-do="open" title="打开工程  Ctrl+O"><i data-i="FolderOpen"></i></button>
+  <button data-do="save" title="保存工程  Ctrl+S"><i data-i="Save"></i></button>
+  <span class="sep"></span>
+  <button data-do="undo" title="撤销  Ctrl+Z"><i data-i="Undo2"></i></button>
+  <button data-do="redo" title="重做  Ctrl+Shift+Z"><i data-i="Redo2"></i></button>
+ </div>
+ <div class="project-name"><button data-do="rename" id="projectTitle" title="重命名工程"></button><small id="status"></small></div>
+ <div class="spacer"></div>
+ <button data-do="director" class="ai-launch" title="AI 内容剪辑  Ctrl+J"><i data-i="Sparkles"></i> AI 剪辑</button>
+ <button data-do="keys" title="快捷键  ?"><i data-i="Keyboard"></i></button>
+ <button data-do="record" class="record"><span></span>录制</button>
+ <button data-do="export" class="primary export"><i data-i="ArrowUpFromLine"></i>导出</button>
+ <div class="cluster window"><button data-do="mini"><i data-i="Minus"></i></button><button data-do="max"><i data-i="Square"></i></button><button data-do="close"><i data-i="X"></i></button></div>
+</header>
+<div id="filemenu" hidden></div>
+<main>
+ <aside class="panel left">
+  <nav id="tabs"><button data-tab="assets"><i data-i="FolderClosed"></i>素材</button><button data-tab="fx"><i data-i="Layers"></i>叠加</button><button data-tab="subs"><i data-i="Captions"></i>字幕</button><button data-tab="smart"><i data-i="Sparkles"></i>智剪</button></nav>
+  <div id="leftBody" class="scroller"></div>
+ </aside>
+ <section class="panel player">
+  <div class="playerTop"><span class="label">预览</span><span id="size" class="muted"></span><div class="spacer"></div><button data-do="clean" id="clean" title="全屏预览  F"><i data-i="Maximize"></i></button></div>
+  <div id="stage"><div id="surface"><div id="selection" hidden><i></i></div><canvas id="screen" width="1280" height="720"></canvas><span id="target" hidden></span></div>
+    <div id="empty"><div class="emptyicon"><i data-i="Clapperboard"></i></div><h2>从一段素材开始</h2><p>把视频、照片或音乐拖到这里</p>
+    <div class="cluster"><button data-do="pick" class="primary"><i data-i="Plus"></i>导入素材</button><button data-do="record" class="soft">录制屏幕</button></div>
+    <button data-do="demo" class="link">打开示例工程 <i data-i="ArrowRight"></i></button></div>
+  </div>
+  <div class="seekbar"><input id="seek" type="range" value="0" min="0" max="1" step="any"></div>
+  <div class="transport">
+   <div class="clock"><b id="now">00:00.00</b><span> / </span><span id="total">00:00.00</span></div>
+   <div class="cluster playback"><button data-do="prev" title="上一个剪辑点"><i data-i="SkipBack"></i></button><button data-do="play" id="play" title="播放 / 暂停  空格"><i data-i="Play"></i></button><button data-do="next" title="下一个剪辑点"><i data-i="SkipForward"></i></button></div>
+   <div class="cluster monitor"><button data-do="monitor" title="预览静音"><i data-i="Volume2"></i></button><input id="monitor" type="range" title="监听音量，不影响成片" min="0" max="1" step="0.01" value="0.8"></div>
+  </div>
+ </section>
+ <aside class="panel right">
+  <nav id="props"><button data-prop="canvas">画布</button><button data-prop="lens">运镜</button><button data-prop="clip">片段</button><button data-prop="audio">声音</button></nav>
+  <div id="rightBody" class="scroller"></div>
+ </aside>
+</main>
+<div id="grip"></div>
+<section class="panel timeline">
+ <div id="tools" class="cluster">
+  <button data-do="split" title="分割选中轨道  S"><i data-i="Scissors"></i>分割</button>
+  <button data-do="freeze" title="插入 2 秒定格"><i data-i="Snowflake"></i>定格</button>
+  <button data-do="duplicate" title="复制选中片段  Ctrl+D"><i data-i="CopyPlus"></i></button>
+  <button data-do="delete" title="仅删除选中片段  Delete"><i data-i="Trash2"></i></button>
+  <button data-do="ripple" title="联动删除主轨选段，画中画和旁白同步剪切  Shift+Delete"><i data-i="Unlink2"></i>联删</button>
+  <span class="sep"></span>
+  <button data-do="caption" title="在播放头添加字幕  T"><i data-i="Type"></i>字幕</button>
+  <button data-do="effects" title="画中画、贴图、聚光和动效"><i data-i="Layers"></i>叠加</button>
+  <button data-do="marker" title="添加标记  M"><i data-i="BookmarkPlus"></i></button>
+  <button data-do="push" title="为当前片段添加缓慢推进"><i data-i="ScanSearch"></i>运镜</button>
+  <div class="spacer"></div>
+  <button data-do="snap" class="on" title="边界吸附"><i data-i="Magnet"></i></button>
+  <button data-do="wave" class="on" title="显示音频波形"><i data-i="AudioLines"></i></button>
+  <span class="sep"></span>
+  <button data-do="fit" title="时间线适应窗口"><i data-i="Scaling"></i></button>
+  <button data-do="smaller" title="缩小时间线"><i data-i="Minus"></i></button><input id="zoom" type="range" min="0" max="100" value="30"><button data-do="larger" title="放大时间线"><i data-i="Plus"></i></button>
+ </div>
+ <div class="tracks">
+  <div class="labels"><div><i data-i="Layers2"></i></div><div><i data-i="Layers"></i>叠加</div><div><i data-i="Captions"></i>字幕</div><div><i data-i="Film"></i>主轨</div><div><i data-i="Music2"></i>配乐</div></div>
+  <div id="scroll"><div id="trackInner"><canvas id="ruler"></canvas><div id="rows"></div><div id="head"></div><div id="guide" hidden></div></div></div>
+ </div>
+</section>
+<div id="toast" hidden></div>
+<div id="drop" hidden><i data-i="Import"></i>松开即可导入素材</div>
+<dialog id="modal"></dialog>
+<script src="lucide.min.js"></script><script src="model.js"></script><script src="player.js"></script><script src="panels.js"></script><script src="timeline.js"></script><script src="compositor.js"></script><script src="extras.js"></script><script src="ai.js"></script><script src="app.js"></script><script src="record.js"></script>
+<script src="director.js"></script>
+</body>
+</html>
