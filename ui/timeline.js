@@ -100,7 +100,8 @@ function drawTimeline(){
   $('#head').style.left=originX+at*pps+'px'
   drawRuler()
   $('[data-do=ripple]').disabled=P.clips.length<2||laneOf(sel)!=='clips'
-  for(const act of ['split','freeze','push','caption'])$('[data-do='+act+']').disabled=!P.clips.length
+  $('[data-do=split]').disabled=!P.clips.length&&laneOf(sel)!=='music'
+  for(const act of ['freeze','push','caption'])$('[data-do='+act+']').disabled=!P.clips.length
   for(const act of ['delete','duplicate'])$('[data-do='+act+']').disabled=!getSelected()
 }
 function followHead(){
@@ -174,7 +175,7 @@ function dragTimeline(e){
   const D=lane==='captions'?orig.end-orig.start:len(orig)
   if(!side&&lane==='clips'){
     d.index=insertion(timeAt(e.clientX))
-    guideAt(spans()[d.index]?.start??duration());return
+    guideAt(spans()[d.index]?.start??mainDuration());return
   }
   const t=snapped(start+(side==='r'?D:0)+dt,o.id)
   if(!side){
@@ -223,7 +224,7 @@ rows.ondragover=e=>{
   if(ok){
     e.preventDefault()
     const t=timeAt(e.clientX)
-    guideAt(lane.dataset.lane!=='clips'?t:spans()[insertion(t)]?.start??duration())
+    guideAt(lane.dataset.lane!=='clips'?t:spans()[insertion(t)]?.start??mainDuration())
   }
 }
 rows.ondrop=e=>{

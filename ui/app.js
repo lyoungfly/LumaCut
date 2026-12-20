@@ -32,9 +32,11 @@ studio.onProgress((n,label)=>progressAt(n,label))
 function refresh(){
   titleBar();releaseMedia()
 
-  $('#empty').hidden=!!P.clips.length
+  $('#empty').hidden=!!duration()
   holder.hidden=!P.clips.length
-  $('#size').textContent=P.clips.length?dims(1080).width+' × '+dims(1080).height+'  ·  '+(P.style.ratio==='source'?'原始比例':P.style.ratio):''
+  $('#audioPreview').hidden=!audioOnly()
+  drawAudioPreview()
+  $('#size').textContent=P.clips.length?dims(1080).width+' × '+dims(1080).height+'  ·  '+(P.style.ratio==='source'?'原始比例':P.style.ratio):audioOnly()?'仅声音 · 主轨无画面':''
   renderLeft();renderRight()
   drawTimeline();resizePlayer();updatePosition(true)
 }
@@ -55,6 +57,7 @@ function requestWaves(list){
       try{
         m.peaks=await studio.wave(m.path)
         if(media(m.id)===m){
+          drawAudioPreview()
           if(!timelineOp)drawTimeline()
           if(tab==='assets')renderLeft()
         }
@@ -66,7 +69,7 @@ function loadProject(project,isDemo=false,recover=false){
   pause();releaseMedia(true);clearTimeout(draftTimer)
   P=project;P.overlays??=[];P.markers??=[];P.style={...defaults(),...P.style}
   demoMode=isDemo;dirty=recover;studio.modified(dirty)
-  smartPrompt="";at=0;sel=P.clips[0]?.id||'';undoList=[];redoList=[];prop='canvas';tab='assets'
+  smartPrompt="";at=0;sel=P.clips[0]?.id||P.music[0]?.id||'';undoList=[];redoList=[];prop=audioOnly()?'audio':'canvas';tab='assets'
   right.scrollTop=left.scrollTop=0
   zoomTimeline(20);refresh();requestWaves(P.media)
 }
@@ -132,20 +135,21 @@ async function importFiles(paths){
   if(list.length){
     if(replace){await studio.reset();loadProject(blank())}
     edit(()=>{
-      const first=P.clips.length
+      const first=P.clips.length,firstAudio=P.music.length
       if(!P.media.length&&P.name==='未命名工程')P.name=list[0].name.replace(/\.[^.]+$/,'')
-      let musicAt=0
+      let musicAt=audioOnly()&&list.every(m=>m.kind==='audio')?duration():0
       for(const m of list){
         if(!media(m.id))P.media.push(m)
         addMedia(m,P.clips.length,musicAt)
         if(m.kind==='audio')musicAt+=m.duration
       }
       if(P.clips[first]){sel=P.clips[first].id;at=spans()[first].start}
-      tab='assets';prop='canvas'
+      if(audioOnly()){at=P.music[firstAudio].start;sel=P.music[firstAudio].id}
+      tab='assets';prop=audioOnly()?'audio':'canvas'
     })
     if(empty||replace)zoomTimeline(20)
     followHead();requestWaves(list)
-    toast('已添加 '+list.length+' 个素材到时间线')
+    toast(audioOnly()?'已导入纯音频 · 按空格播放':'已添加 '+list.length+' 个素材到时间线')
   }
   if(errors.length)await modal('部分素材无法导入','<p>'+esc(errors.join('\n'))+'</p>',[['ok','知道了']])
 }
@@ -158,15 +162,17 @@ async function newOrOpen(action){
   if(project)loadProject(project)
 }
 async function exportMovie(){
-  if(!duration())return toast('请先添加视频或图片')
+  if(!duration())return toast('请先添加素材')
   pause()
-  const ans=await modal('导出成片',`<div class="row"><span class="truncate">${esc(P.name)}</span><small>${fmt(duration())}</small></div>
+  const sound=audioOnly()
+  const ans=await modal(sound?'导出音频':'导出成片',`<div class="row"><span class="truncate">${esc(P.name)}</span><small>${fmt(duration())}</small></div>
   <label class="row">格式<select id="format"><option value="mp4">MP4 · H.264</option><option value="hevc">MP4 · HEVC</option><option value="m4a">M4A · 仅声音</option></select></label>
   <label class="row videoOption">分辨率<select id="resolution">${[720,1080,1440,2160].map(n=>`<option value="${n}" ${n===1080?'selected':''}>${dims(n).width} × ${dims(n).height}${n===2160?' · 4K':''}</option>`).join('')}</select></label>
   <label class="row videoOption">帧率<select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></label>
-  <label class="row">画质 / 音质<select id="quality"><option value="high">高品质</option><option value="medium" selected>均衡</option><option value="low">小文件</option></select></label>
-  <p class="note">视频会包含画面中的字幕。主轨结束后的声音和字幕将截断。导出时请选择新的文件名。</p>`,[['cancel','取消'],['ok','选择保存位置']],()=>{
+  <label class="row">${sound?'音质':'画质 / 音质'}<select id="quality">${sound?'':'<option value="high">高品质</option>'}<option value="medium" selected>均衡</option><option value="low">小文件</option></select></label>
+  <p class="note">${sound?'将导出整条音频时间线。添加视频或图片后可以导出 MP4。':'视频会包含画面中的字幕。主轨结束后的声音和字幕将截断。'}导出时请选择新的文件名。</p>`,[['cancel','取消'],['ok','选择保存位置']],()=>{
     $('#format').onchange=()=>$$('.videoOption').forEach(o=>o.hidden=$('#format').value==='m4a')
+    if(sound){$('#format').value='m4a';$('#format').disabled=true;$('#format').onchange()}
   })
   if(ans!=='ok')return
   const format=$('#format').value,video=format!=='m4a'
@@ -220,8 +226,11 @@ async function dispatch(action){
       case 'undo':restore(undoList,redoList);break
       case 'redo':restore(redoList,undoList);break
       case 'play':play();break
-      case 'prev':seekTo(spans().filter(s=>s.start<at-.05).at(-1)?.start||0);followHead();break
-      case 'next':seekTo(spans().find(s=>s.end>at+.05)?.end??duration());followHead();break
+      case 'prev':case 'next':{
+        const points=audioOnly()?P.music.flatMap(a=>[a.start,a.start+len(a)]):spans().map(s=>s.start)
+        seekTo(action==='prev'?Math.max(0,...points.filter(t=>t<at-.05)):Math.min(duration(),...points.filter(t=>t>at+.05)))
+        followHead();break
+      }
       case 'monitor':muted=!muted;updateMonitor();break
       case 'clean':document.body.classList.toggle('theater');resizePlayer();break
       case 'split':splitSelected();break

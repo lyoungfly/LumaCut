@@ -102,7 +102,26 @@ function wrapText(text,style,W,H,context=ctx){
   }
   return lines
 }
+function drawAudioPreview(){
+  if(!audioOnly())return
+  const title=$('#audioTitle'),canvas=$('#audioWave canvas'),g=canvas.getContext('2d')
+  title.textContent=title.title=P.music.length===1?media(P.music[0].mediaId).name:P.name+' · '+P.music.length+' 段音频'
+  g.clearRect(0,0,canvas.width,canvas.height)
+  const scale=canvas.width/duration()
+  for(const a of P.music){
+    const m=media(a.mediaId)
+    if(!m.peaks?.length)continue
+    const wave=canvasOf(Math.max(1,Math.round(len(a)*scale)),canvas.height)
+    drawWave(wave,m.peaks,'#82daca',a.in/m.duration,a.out/m.duration)
+    g.drawImage(wave,Math.round(a.start*scale),0)
+  }
+}
+$('#audioWave').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect()
+  seekTo((e.clientX-rect.left)/rect.width*duration());followHead()
+}
 function paint(){
+  if(!P.clips.length)return
   composeFrame(ctx,at,backCache,nodeFor)
   drawSelection()
 }
@@ -127,15 +146,15 @@ function syncMedia(force=false){
     if(activeKey!==c.id){force=true;activeKey=c.id}
     prepare(m,m.id,c.in+(c.freeze?0:(at-start)*c.speed),c.speed,c.volume*fadeGain(c,at-start),!!c.freeze)
     if(playing&&end-at<.55&&P.clips[i+1])nodeFor(media(P.clips[i+1].mediaId))
-    const duck=voiceGain(pos)
-    for(const a of P.music)if(at>=a.start&&at<a.start+len(a)){
-      const speed=a.speed||1
-      prepare(media(a.mediaId),a.id,a.in+(at-a.start)*speed,speed,a.volume*fadeGain(a,at-a.start)*(a.voice?1:duck))
-    }
     for(const o of activeOverlays(at))if(o.mediaId){
       const m=media(o.mediaId),t=overlayTime(o,at)
       prepare(m,o.id,t,o.speed||1,0,t>=m.duration-.001||t<=0&&o.offset<0)
     }
+  }
+  const duck=voiceGain(pos)
+  for(const a of P.music)if(at>=a.start&&at<a.start+len(a)){
+    const speed=a.speed||1
+    prepare(media(a.mediaId),a.id,a.in+(at-a.start)*speed,speed,a.volume*fadeGain(a,at-a.start)*(a.voice?1:duck))
   }
   for(const [k,el] of elements)if(!active.has(k)&&el.pause&&!el.paused)el.pause()
 }
@@ -144,6 +163,7 @@ function updatePosition(force=false){
   at=clamp(at,0,end)
   const seek=$('#seek');seek.max=end||1;seek.value=at;tint(seek)
   $('#now').textContent=fmt(at);$('#total').textContent=fmt(end)
+  if(audioOnly())$('#audioWave').style.setProperty('--played',100*at/(end||1)+'%')
   $('#head').style.left=(originX+at*pps)+'px'
   syncMedia(force);paint()
 }

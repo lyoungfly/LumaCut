@@ -96,6 +96,13 @@ body.example .demo-note{display:block;font-size:12px;line-height:1.7;color:#b0a5
 #size{font:11px 'Segoe UI';color:#838693}
 #stage{display:flex;align-items:center;justify-content:center;margin:0 20px;position:relative;flex:1;min-height:0}
 #surface{position:relative;box-shadow:0 5px 25px #0003}
+#audioPreview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,20px);border-radius:10px;background:radial-gradient(ellipse at 50% 0,#29283f,#191a22 78%);overflow:hidden}
+#audioPreview .cluster{color:var(--mint);gap:7px;font-weight:600}
+#audioPreview h2{max-width:84%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#audioPreview p{font-size:12px;color:var(--low)}
+#audioWave{position:relative;width:84%;height:clamp(38px,28%,158px);cursor:pointer;background:linear-gradient(#414359,#414359) center/100% 1px no-repeat}
+#audioWave canvas{display:block;width:100%;height:100%}
+#audioWave:after{content:"";position:absolute;inset:0 calc(100% - var(--played,0%)) 0 0;border-right:2px solid var(--mint);background:#55d7be14;pointer-events:none}
 #screen{display:block;width:100%;height:100%;border-radius:3px}
 #target{position:absolute;pointer-events:none;border:1px solid white;box-shadow:0 0 4px black;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%)}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:11px;border-radius:9px;background:radial-gradient(ellipse at 50% 15%,#292638,#1e1e26 60%,#191a21);border:1px dashed #44434f}

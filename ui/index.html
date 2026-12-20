@@ -36,6 +36,12 @@
  <section class="panel player">
   <div class="playerTop"><span class="label">预览</span><span id="size" class="muted"></span><div class="spacer"></div><button data-do="clean" id="clean" title="全屏预览  F"><i data-i="Maximize"></i></button></div>
   <div id="stage"><div id="surface"><div id="selection" hidden><i></i></div><canvas id="screen" width="1280" height="720"></canvas><span id="target" hidden></span></div>
+    <div id="audioPreview" hidden>
+      <div class="cluster"><i data-i="AudioLines"></i>纯音频</div>
+      <h2 id="audioTitle"></h2>
+      <div id="audioWave" title="点击波形跳转"><canvas width="1280" height="160"></canvas></div>
+      <p>点击波形定位 · 按空格播放或暂停</p>
+    </div>
     <div id="empty"><div class="emptyicon"><i data-i="Clapperboard"></i></div><h2>从一段素材开始</h2><p>把视频、照片或音乐拖到这里</p>
     <div class="cluster"><button data-do="pick" class="primary"><i data-i="Plus"></i>导入素材</button><button data-do="record" class="soft">录制屏幕</button></div>
     <button data-do="demo" class="link">打开示例工程 <i data-i="ArrowRight"></i></button></div>

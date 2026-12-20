@@ -106,17 +106,17 @@ function renderRight(){
     txt.onblur=()=>changed=false
   }else if(prop==='audio'){
     const a=lane==='music'?o:P.music.find(t=>t.start<=at&&t.start+len(t)>at)||P.music[0]
-    right.innerHTML=`<div class="group">${heading('Volume2','片段原声')}${mixPanel()}
-     ${c&&m.hasAudio&&!c.freeze?`<span class="truncate muted">${esc(m.name)}</span>${range('音量','volume',c.volume,0,2,.01,100,'%','clip')}
+    right.innerHTML=`<div class="group">${heading('Volume2',audioOnly()?'混音':'片段原声')}${mixPanel()}
+     ${audioOnly()?'':c&&m.hasAudio&&!c.freeze?`<span class="truncate muted">${esc(m.name)}</span>${range('音量','volume',c.volume,0,2,.01,100,'%','clip')}
      ${fadePanel(c,'clip')}${btn('muteClip',c.volume?'关闭原声':'恢复原声',c.volume?'VolumeX':'Volume2','soft')}`:'<p class="note">当前片段没有原声</p>'}</div>
-     <div class="group">${heading('Music2','背景音乐')}
+     <div class="group">${heading('Music2',audioOnly()?'音频片段':'背景音乐')}
      ${a?`<select id="musicChoice" class="full">${P.music.map((v,i)=>`<option value="${esc(v.id)}" ${a.id===v.id?'selected':''}>${i+1} · ${esc(media(v.mediaId).name)}</option>`).join('')}</select>
      ${range('音量','volume',a.volume,0,2,.01,100,'%','music')}
      ${fadePanel(a,'music')}${number('时间线起点（秒）','start',a.start,0,86400,'music')}
      ${number('素材入点（秒）','in',a.in,0,a.out-.03,'music')}
      ${number('素材出点（秒）','out',a.out,a.in+.03,media(a.mediaId).duration,'music')}
      ${btn('removeMusic','移除这段配乐','Trash2','soft')}`:`<p class="note">导入音乐文件可放到配乐轨，也可拖入带原声的视频来提取声音。</p>${btn('pick','导入素材','Plus','soft')}`}</div>
-     <div class="group"><p class="note">成片以主轨时长为准。叠加多段声音时，请适当降低各轨音量，避免失真。</p></div>`
+     <div class="group"><p class="note">${audioOnly()?'当前可试听和导出音频。加入视频或图片后，成片将以主轨时长为准。':'成片以主轨时长为准。叠加多段声音时，请适当降低各轨音量，避免失真。'}</p></div>`
     if(a)$('#musicChoice').onchange=e=>choose(e.target.value,true)
   }else if(c){
     const still=c.freeze||m.kind==='image'

@@ -148,7 +148,9 @@ async function build(project, options, dir, { primary, raw = false, before = 0 }
       Math.max(width, height) > 8192 || Math.min(w, h) < 2 || x < 0 || y < 0 || x + w > width || y + h > height)) {
     throw new Error('导出分辨率或画布尺寸无效');
   }
-  if (!project.clips?.length) throw new Error('请先把素材添加到视频轨道');
+  const audioOnly = !project.clips?.length;
+  if (audioOnly && video) throw new Error('请先把素材添加到视频轨道');
+  if (audioOnly && !project.music?.length) throw new Error('请先添加音频素材');
   const media = new Map(project.media.map(item => [item.id, item]));
   const args = ['-hide_banner', '-loglevel', 'error', '-nostdin', '-n', '-stats_period', '0.2', '-progress', 'pipe:1',
     '-filter_complex_threads', '6'];
@@ -171,7 +173,22 @@ async function build(project, options, dir, { primary, raw = false, before = 0 }
     return item;
   }
   const audioFormat = `aresample=${RATE}:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo`;
-  for (const [i, clip] of project.clips.entries()) {
+  const tracks = (project.music || []).map(music => {
+    const item = source(music.mediaId);
+    const start = music.start ?? 0, offset = music.in ?? 0;
+    const speed = clamp(music.speed, 0.25, 4, 1);
+    const seconds = ((music.out ?? item.duration) - offset) / speed;
+    if (![start, offset, seconds].every(Number.isFinite) || start < 0 || offset < 0 || seconds <= 0) throw new Error('音轨时间无效');
+    return { music, item, start, offset, speed, seconds };
+  });
+  if (audioOnly) {
+    // A silent reference spanning the mix preserves delayed starts, overlaps and muted tails.
+    for (const track of tracks) duration = Math.max(duration, track.start + track.seconds);
+    sampleCount = Math.round(duration * RATE);
+    filters.push(`anullsrc=r=${RATE}:cl=stereo,aformat=sample_fmts=fltp,atrim=end_sample=${sampleCount}[silence]`);
+    sounds.push('[silence]');
+  }
+  for (const [i, clip] of (project.clips || []).entries()) {
     const item = source(clip.mediaId);
     const start = clip.in ?? 0, length = clip.out - start, speed = clip.speed ?? 1;
     const freeze = clip.freeze > 0;
@@ -229,13 +246,9 @@ async function build(project, options, dir, { primary, raw = false, before = 0 }
     args.push('-/filter_complex', 'primary.ffgraph', '-map', '[main]', '-c:a', 'pcm_f32le', '-f', 'f32le');
     return { args, duration };
   }
-  for (const [i, music] of (project.music || []).entries()) {
-    const item = source(music.mediaId);
-    const start = music.start ?? 0, offset = music.in ?? 0;
-    const speed = clamp(music.speed, 0.25, 4, 1);
-    const len = Math.min(((music.out ?? item.duration) - offset) / speed, duration - start);
+  for (const [i, { music, item, start, offset, speed, seconds }] of tracks.entries()) {
+    const len = Math.min(seconds, duration - start);
     const vol = clamp(music.volume, 0, 2, 1);
-    if (![start, offset, len].every(Number.isFinite) || start < 0 || offset < 0) throw new Error('音轨时间无效');
     if (len <= 0 || vol === 0) continue;
     const index = input(item.path, offset, len * speed);
     const n = Math.max(1, Math.round(len * RATE));

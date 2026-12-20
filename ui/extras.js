@@ -296,7 +296,7 @@ window.importRecording=async({path,cameraPath,pointer,markers})=>{
   if(cameraPath)try{camera=await studio.info(cameraPath)}catch{toast('请单独导入摄像头文件 · '+cameraPath)}
   if(pointer?.length)main.pointer=pointer
   if(demoMode&&!dirty){await studio.reset();loadProject(blank())}
-  const start=duration()
+  const start=mainDuration()
   edit(()=>{
     if(!P.media.length)P.name=main.name.replace(/\.[^.]+$/,'')
     P.media.push(main);addMedia(main)

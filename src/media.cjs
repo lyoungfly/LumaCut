@@ -26,11 +26,12 @@ function localFile(file){
 }
 function serve(){
   protocol.handle('luma',req=>{
-    const file = playable.get(new URL(req.url).pathname.slice(1))
+    const {file,kind} = playable.get(new URL(req.url).pathname.slice(1))||{}
     if(!file)return new Response('Unavailable',{status:404})
     const {size}=fs.statSync(file)
     const mime={'.mp4':'video/mp4','.mov':'video/mp4','.m4v':'video/mp4','.webm':'video/webm','.m4a':'audio/mp4','.aac':'audio/aac','.mp3':'audio/mpeg','.wav':'audio/wav','.flac':'audio/flac','.ogg':'audio/ogg','.opus':'audio/ogg','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.bmp':'image/bmp'}
     const headers={'Access-Control-Allow-Origin':'*','Cross-Origin-Resource-Policy':'cross-origin','Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':'private, no-store'}
+    if(kind==='audio'&&headers['Content-Type']==='video/mp4')headers['Content-Type']='audio/mp4'
     const range=req.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/i)
     let start=0,end=size-1
     if(range){
@@ -44,9 +45,9 @@ function serve(){
     return new Response(body,{status:range?206:200,headers})
   })
 }
-function register(file){
+function register(file,kind){
   const token=crypto.randomUUID()
-  playable.set(token,file)
+  playable.set(token,{file,kind})
   return 'luma://media/'+token
 }
 const opts = ['-nostdin','-hide_banner','-loglevel','error']
@@ -80,7 +81,7 @@ async function probe(file){
       }finally{fs.rmSync(intermediate,{force:true})}
     }
   }
-  const url=register(preview)
+  const url=register(preview,kind)
   const m={id,path:file,name:path.basename(file),url,kind,duration,proxy:!!shouldConvert,width:width||0,height:height||0,hasAudio:!!a}
   if(v){
     try {

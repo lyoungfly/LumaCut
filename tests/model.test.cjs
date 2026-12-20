@@ -215,6 +215,21 @@ test('Duplicate and delete work independently on picture, music and caption trac
   assert.equal(e.getSelected().id, b.id);
 });
 
+test('Audio-only duration uses the last audible timeline boundary, and pictures retain priority', () => {
+  const e = editor();
+  close(e.duration(), 0);
+  e.addMedia(e.p.media[2], 0, 7);
+  Object.assign(e.getSelected(), { in: 1, speed: 2 });
+  e.addMedia(e.p.media[2], 0, 1);
+  close(e.duration(), 8);
+  e.addMedia(e.p.media[1]);
+  close(e.duration(), 5);
+  e.removeSelected();
+  close(e.duration(), 8);
+  e.undo();
+  close(e.duration(), 5);
+});
+
 test('Saved projects exclude temporary media URLs, thumbnails and waveforms without mutating the live pool', () => {
   const e = editor();
   setup(e);

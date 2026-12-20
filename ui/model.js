@@ -17,7 +17,10 @@ let P=blank(),at=0,tab='assets',prop='canvas',sel='',dirty=false,demoMode=false
 let undoList=[],redoList=[],draftTimer,toastTimer,snap=true,waves=true
 const media=id=>P.media.find(m=>m.id===id)
 const len=c=>c.end!=null?c.end-c.start:c.freeze>0?c.freeze:(c.out-c.in)/(c.speed||1)
-const duration=()=>P.clips.reduce((n,c)=>n+len(c),0)
+// Video projects end at the last picture. Standalone audio may overlap or start after a gap.
+const mainDuration=()=>P.clips.reduce((n,c)=>n+len(c),0)
+const audioOnly=()=>!P.clips.length&&P.music.length>0
+const duration=()=>P.clips.length?mainDuration():P.music.reduce((end,a)=>Math.max(end,a.start+len(a)),0)
 function spans(){
   let n=0
   return P.clips.map((c,i)=>({c,i,start:n,end:n+=len(c)}))
@@ -149,5 +152,5 @@ function titleBar(){
   $('#status').textContent=dirty?'编辑中':demoMode?'示例':''
   $('[data-do=undo]').disabled=!undoList.length
   $('[data-do=redo]').disabled=!redoList.length
-  $('[data-do=export]').disabled=!P.clips.length
+  $('[data-do=export]').disabled=!duration()
 }
